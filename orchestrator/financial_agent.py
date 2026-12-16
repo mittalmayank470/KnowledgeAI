@@ -7,13 +7,13 @@ from langgraph.prebuilt import ToolNode, tools_condition
 from typing import TypedDict, Annotated
 from .financial_tools import tools
 load_dotenv()
-from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_groq import ChatGroq
 
 
-model = ChatGoogleGenerativeAI(
-    model="gemini-3.8-flash",
-    google_api_key=os.getenv("GEMINI_API_KEY"),
-    temperature=0
+groq_api = os.getenv("GROQ_API_KEY_2")
+model = ChatGroq(
+    model="openai/gpt-oss-120b",
+    api_key=groq_api
 )
 
 model_with_tools = model.bind_tools(tools)
