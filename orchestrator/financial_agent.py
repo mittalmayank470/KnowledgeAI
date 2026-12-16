@@ -12,7 +12,7 @@ from langchain_groq import ChatGroq
 
 groq_api_2 = os.getenv("GROQ_API_KEY_2")
 model_2 = ChatGroq(
-    model_2="openai/gpt-oss-120b",
+    model="openai/gpt-oss-120b",
     api_key=groq_api_2
 )
 
