@@ -10,20 +10,20 @@ load_dotenv()
 from langchain_groq import ChatGroq
 
 
-groq_api = os.getenv("GROQ_API_KEY_2")
-model = ChatGroq(
-    model="openai/gpt-oss-120b",
-    api_key=groq_api
+groq_api_2 = os.getenv("GROQ_API_KEY_2")
+model_2 = ChatGroq(
+    model_2="openai/gpt-oss-120b",
+    api_key=groq_api_2
 )
 
-model_with_tools = model.bind_tools(tools)
+model_2_with_tools = model_2.bind_tools(tools)
 
 class AgentState(TypedDict):
     messages: Annotated[list[AnyMessage], add_messages]
 
 def llm_call(state: AgentState):
     return {
-        "messages": [model_with_tools.invoke(state["messages"])]
+        "messages": [model_2_with_tools.invoke(state["messages"])]
     }
 
 

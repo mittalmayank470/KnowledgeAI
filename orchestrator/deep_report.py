@@ -9,6 +9,13 @@ model = ChatGroq(
     api_key=groq_api
 )
 
+groq_api_3 = os.getenv("GROQ_API_KEY_3")
+model_3 = ChatGroq(
+    model="openai/gpt-oss-120b",
+    api_key=groq_api_3
+)
+
+
 
 
 from typing import TypedDict, Annotated
@@ -76,7 +83,7 @@ def assign_worker(state:State):
 
 def synthesizer(state:State):
     research = state["completed_tasks"]
-    response = model.invoke(
+    response = model_3.invoke(
         f"""
         You are a professional research report writer.
 
