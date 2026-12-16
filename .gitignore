@@ -1,13 +1,30 @@
+# Virtual environment
 .venv/
+.venv_backup/
+
+# Environment variables
 .env
 .env.*
 !.env.example
+
+# Python cache
 __pycache__/
 *.pyc
+
+# macOS and VS Code
 .DS_Store
 .vscode/
+
+# Streamlit secrets
 .streamlit/secrets.toml
+
+# Vector databases
 *.pkl
 *.faiss
+
+# Uploaded documents
 uploads/
 document_ssistant/data.txt
+
+# Local dependency audit
+installed_packages.txt

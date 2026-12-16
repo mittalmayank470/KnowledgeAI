@@ -81,7 +81,7 @@ def get_answer(query, db, chain):
 
     context_text = db.similarity_search(
         query=query,
-        k=2
+        k=6
     )
     context_parts = []
 

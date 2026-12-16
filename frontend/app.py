@@ -165,44 +165,81 @@ def chat(history, answer, suggestion, placeholder):
 
 
 def finance():
-    st.markdown('<div class="flow"><strong>LangGraph · Orchestrator–worker workflow</strong>'
-                'The orchestrator plans the research, workers investigate in parallel, '
-                'and the synthesizer combines their findings into one report.</div>', unsafe_allow_html=True)
-    topic = st.chat_input("Enter a company, reporting period and research question…", key="finance_input")
+    st.markdown(
+        '<div class="flow">'
+        '<strong>LangGraph · Orchestrator–worker workflow</strong>'
+        'The orchestrator plans the research, workers investigate in parallel, '
+        'and the synthesizer combines their findings into one report.'
+        '</div>',
+        unsafe_allow_html=True
+    )
+    topic = st.chat_input(
+        "Enter a company, reporting period and research question…",
+        key="finance_input"
+    )
     if topic and topic.strip():
+        topic = topic.strip()
+        message("user", topic)
         try:
-            with st.spinner("Planning research and combining worker findings…"):
-                result = get_financial_report(topic.strip())
+            with st.spinner(
+                "Planning research and combining worker findings…"
+            ):
+                result = get_financial_report(topic)
                 if not result.get("final_report"):
                     raise ValueError("Empty report")
         except Exception:
             logging.exception("Research failed")
-            st.error("Research could not be completed. Please try again.")
+            st.error(
+                "Research could not be completed. Please try again."
+            )
             return
-        s.active_report = (topic.strip(), result)
-    if s.active_report is None:
+        s.active_report = (topic, result)
+    elif s.active_report is not None:
+        topic, result = s.active_report
+        st.markdown(
+            f'<div class="topic">{escape(topic)}</div>',
+            unsafe_allow_html=True
+        )
+    else:
         return
-    topic, result = s.active_report
-    st.markdown(f'<div class="topic">{escape(topic)}</div>', unsafe_allow_html=True)
     tasks = result.get("tasks", [])
     findings = result.get("completed_tasks", [])
-    report, plan, workers = st.tabs(["Final Report", "Research Plan", "Worker Findings"])
+    report, plan, workers = st.tabs([
+        "Final Report",
+        "Research Plan",
+        "Worker Findings"
+    ])
     with report:
         metrics = result.get("metrics")
         if isinstance(metrics, dict) and metrics:
             items = list(metrics.items())[:3]
         else:
-            items = [("Research tasks", len(tasks)), ("Worker findings", len(findings)),
-                     ("Report words", len(result["final_report"].split()))]
-        for column, (label, value) in zip(st.columns(len(items)), items):
+            items = [
+                ("Research tasks", len(tasks)),
+                ("Worker findings", len(findings)),
+                ("Report words", len(result["final_report"].split()))
+            ]
+        for column, (label, value) in zip(
+            st.columns(len(items)), items
+        ):
             column.metric(label, value)
         revenue = result.get("quarterly_revenue")
         if isinstance(revenue, dict) and len(revenue) > 1:
             st.subheader("Quarterly revenue")
-            st.line_chart({"Quarter": list(revenue), "Revenue": list(revenue.values())},
-                          x="Quarter", y="Revenue", color="#D4AF76", height=240)
+            st.line_chart(
+                {
+                    "Quarter": list(revenue),
+                    "Revenue": list(revenue.values())
+                },
+                x="Quarter",
+                y="Revenue",
+                color="#D4AF76",
+                height=240
+            )
         st.markdown(result["final_report"])
-        st.caption("Verify financial figures against the company's filings.")
+        st.caption(
+            "Verify financial figures against the company's filings."
+        )
     with plan:
         for i, task in enumerate(tasks, 1):
             with st.expander(f"{i} · {task.name}"):
