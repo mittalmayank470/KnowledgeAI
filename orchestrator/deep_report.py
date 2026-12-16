@@ -16,8 +16,6 @@ model_3 = ChatGroq(
 )
 
 
-
-
 from typing import TypedDict, Annotated
 from pydantic import BaseModel,Field
 import operator
@@ -45,26 +43,42 @@ class WorkerState(TypedDict):
     task:Research_Section
     completed_tasks:Annotated[list[str],operator.add]
 
-def orchestrator(state:State):
-    research_plan = planner.invoke(
-        f"""you are a financial research analyst you need to create the research topic
-        into individual research topic .
-        generate between 1 to 4 such topic 
+def orchestrator(state: State):
 
-        on the topic {state["topic"]}"""
+    research_plan = planner.invoke(
+        f"""
+        You are a financial research planner.
+
+        Avoid overlapping research.
+        Avoid unnecessary tasks.
+        Use fewer tasks for simple questions.
+        Include the verified stock ticker if already
+        provided by the user.
+
+        Topic: {state["topic"]}
+        """
     )
-    return {"tasks":research_plan.sections}
+
+    return {"tasks": research_plan.sections}
 
 def worker(state: WorkerState):
 
     task = state["task"]
     prompt = f"""
-    You are a professional financial research analyst.
-    Original research topic: {state["topic"]}
-    Assigned task: {task.name}
-    Description: {task.description}
-    Use the available tools to conduct actual research.
-    Maximum 300 words.
+        You are a financial research analyst.
+
+        Company research: {state["topic"]}
+
+        Assigned task: {task.name}
+
+        Instructions: {task.description}
+
+        Rules:
+        - Focus exclusively on your assigned task.
+        - Request all necessary tools in one round.
+        - Avoid unnecessary financial data.
+        - Include relevant figures and dates.
+        - Never fabricate missing information.
     """
 
     research_result = financial_agent.invoke({
@@ -95,7 +109,6 @@ def synthesizer(state:State):
 
         Combine the findings into a well-structured report.
         Avoid unnecessary repetition.
-        max 300 words
         """
     )
     return {"final_report":response.content}
@@ -124,8 +137,10 @@ def get_financial_report(topic: str):
             "topic": topic,
             "completed_tasks": []
         },
-        config={"max_concurrency": 2}
+        config={"max_concurrency": 1}
     )
 
     return result
+
+
 

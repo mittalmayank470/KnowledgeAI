@@ -282,7 +282,6 @@ if page == DOC:
     if s.rag_backend is None:
         st.subheader("Ask questions about your documents")
         st.write("Upload PDF, TXT or DOCX files in the sidebar, then select **Process documents**.")
-        st.caption("Relevant excerpts are sent to Groq when you ask a question.")
     else:
 
         if not s.rag_messages:
